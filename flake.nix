@@ -35,9 +35,11 @@
           rustc = rustToolchain;
         };
 
+        cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+
         jellyswarrm = rustPlatform.buildRustPackage {
           pname = "jellyswarrm";
-          version = "0.3.0";
+          version = cargoToml.workspace.package.version;
 
           src = self;
 
@@ -52,6 +54,12 @@
 
           buildInputs = with pkgs; [
             sqlite
+            zstd
+          ];
+
+          # Upstream tests Handle.generation, which is only present under #[cfg(debug_assertions)]
+          checkFlags = [
+            "--skip=application::catalog::item_store::tests::freed_slots_are_reused_and_hash_chains_survive_removal"
           ];
 
           preBuild = ''
